@@ -93,7 +93,7 @@
       .btn-divider { width: 1px; height: 19px; flex: none; background: linear-gradient(180deg, transparent, rgba(58,40,4,0.45), transparent); }
 
       /* Social buttons floating left & right, same orbit */
-      .social-rail { position: absolute; top: 26.5%; z-index: 4; display: flex; flex-direction: column; gap: 12px; }
+      .social-rail { position: absolute; top: 15%; z-index: 4; display: flex; flex-direction: column; gap: 12px; }
       .social-rail.left { left: 10px; }
       .social-rail.right { right: 10px; }
       .social-rail a {
@@ -461,8 +461,24 @@
               <label class="field">LinkedIn <input type="url" id="f-linkedin" inputmode="url" placeholder="https://linkedin.com/in/…" /></label>
               <label class="field">Instagram <input type="url" id="f-instagram" inputmode="url" placeholder="https://instagram.com/…" /></label>
               <label class="field">YouTube <input type="url" id="f-youtube" inputmode="url" placeholder="https://youtube.com/@…" /></label>
+              <label class="field">TikTok <input type="url" id="f-tiktok" inputmode="url" placeholder="https://tiktok.com/@…" /></label>
+              <label class="field">X (Twitter) <input type="url" id="f-x" inputmode="url" placeholder="https://x.com/…" /></label>
+              <label class="field">Pinterest <input type="url" id="f-pinterest" inputmode="url" placeholder="https://pinterest.com/…" /></label>
+              <label class="field">Snapchat <input type="url" id="f-snapchat" inputmode="url" placeholder="https://snapchat.com/add/…" /></label>
             </div>
-            <p style="color:var(--muted);font-size:12.5px;line-height:1.6;margin:14px 0 0">Facebook and LinkedIn float on the left side of the photo. Instagram and YouTube float on the right. Empty link = button hidden.</p>
+            <p style="color:var(--muted);font-size:12.5px;line-height:1.6;margin:14px 0 0">Social buttons float on both sides of the photo. Empty link = button hidden.</p>
+          </section>
+
+          <section class="panel">
+            <h2>Messaging Links</h2>
+            <div class="form-grid two">
+              <label class="field">Messenger <input type="url" id="f-messenger" inputmode="url" placeholder="https://m.me/…" /></label>
+              <label class="field">LINE <input type="url" id="f-line" inputmode="url" placeholder="https://line.me/ti/p/…" /></label>
+              <label class="field">Botim <input type="url" id="f-botim" inputmode="url" placeholder="Botim link or number link" /></label>
+              <label class="field">Telegram <input type="url" id="f-telegram" inputmode="url" placeholder="https://t.me/…" /></label>
+              <label class="field">Viber <input type="url" id="f-viber" inputmode="url" placeholder="Viber link" /></label>
+            </div>
+            <p style="color:var(--muted);font-size:12.5px;line-height:1.6;margin:14px 0 0">Messaging buttons float on the sides with the social buttons. Empty link = button hidden.</p>
           </section>
 
           <section class="panel">
@@ -590,6 +606,8 @@
           linkedin: "",
           instagram: "",
           youtube: "",
+          tiktok: "", x: "", pinterest: "", snapchat: "",
+          messenger: "", line: "", botim: "", telegram: "", viber: "",
           photo: "",
           logo: "",
           companyLogo: "",
@@ -632,6 +650,8 @@
         /* ================= Card data: encode / decode ================= */
         var KEYMAP = { name:"n", title:"t", company:"c", phone:"p", whatsapp:"w", email:"e",
           website:"web", facebook:"fb", linkedin:"li", instagram:"ig", youtube:"yt",
+          tiktok:"tt", x:"x", pinterest:"pin", snapchat:"sc",
+          messenger:"ms", line:"ln", botim:"bt", telegram:"tg", viber:"vb",
           photo:"ph", logo:"lg", companyLogo:"cl" };
 
         function encodeCard(d) {
@@ -695,6 +715,15 @@
           linkedin: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5C4.98 4.88 3.87 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5zM.22 8.09h4.56V23H.22zM8.34 8.09h4.37v2.04h.06c.61-1.15 2.1-2.37 4.32-2.37 4.62 0 5.47 3.04 5.47 7v8.24h-4.55v-7.3c0-1.74-.03-3.99-2.43-3.99-2.44 0-2.81 1.9-2.81 3.86V23H8.34z"/></svg>',
           instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="0.9" fill="currentColor" stroke="none"/></svg>',
           youtube: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.96-1.97C18.88 4 12 4 12 4s-6.88 0-8.58.45A2.78 2.78 0 0 0 1.46 6.42 29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58 2.78 2.78 0 0 0 1.96 1.97C5.12 20 12 20 12 20s6.88 0 8.58-.45a2.78 2.78 0 0 0 1.96-1.97A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58zM9.75 15.5v-7L15.5 12z"/></svg>',
+          tiktok: '<svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="16.5" text-anchor="middle" font-size="16" font-weight="800" fill="currentColor" font-family="Arial,sans-serif">♪</text></svg>',
+          x: '<svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="16.5" text-anchor="middle" font-size="15" font-weight="800" fill="currentColor" font-family="Arial,sans-serif">X</text></svg>',
+          pinterest: '<svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="16.5" text-anchor="middle" font-size="16" font-weight="800" fill="currentColor" font-family="Arial,sans-serif">P</text></svg>',
+          messenger: '<svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="16.5" text-anchor="middle" font-size="14" font-weight="800" fill="currentColor" font-family="Arial,sans-serif">M</text></svg>',
+          line: '<svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="16.5" text-anchor="middle" font-size="7" font-weight="800" fill="currentColor" font-family="Arial,sans-serif">LINE</text></svg>',
+          botim: '<svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="16.5" text-anchor="middle" font-size="15" font-weight="800" fill="currentColor" font-family="Arial,sans-serif">B</text></svg>',
+          telegram: '<svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="16.5" text-anchor="middle" font-size="15" font-weight="800" fill="currentColor" font-family="Arial,sans-serif">✈</text></svg>',
+          viber: '<svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="16.5" text-anchor="middle" font-size="15" font-weight="800" fill="currentColor" font-family="Arial,sans-serif">V</text></svg>',
+          snapchat: '<svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="16.5" text-anchor="middle" font-size="15" font-weight="800" fill="currentColor" font-family="Arial,sans-serif">S</text></svg>',
           save: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>'
         };
         var ORBIT = '<span class="orbit" aria-hidden="true"><span class="orbit-spin"></span></span>';
@@ -735,10 +764,19 @@
             '<nav class="social-rail left" aria-label="Social media">' +
               socialBtn(d.facebook, "facebook", "Facebook") +
               socialBtn(d.linkedin, "linkedin", "LinkedIn") +
+              socialBtn(d.tiktok, "tiktok", "TikTok") +
+              socialBtn(d.x, "x", "X") +
+              socialBtn(d.pinterest, "pinterest", "Pinterest") +
             '</nav>' +
             '<nav class="social-rail right" aria-label="Social media">' +
               socialBtn(d.instagram, "instagram", "Instagram") +
               socialBtn(d.youtube, "youtube", "YouTube") +
+              socialBtn(d.messenger, "messenger", "Messenger") +
+              socialBtn(d.line, "line", "LINE") +
+              socialBtn(d.botim, "botim", "Botim") +
+              socialBtn(d.telegram, "telegram", "Telegram") +
+              socialBtn(d.viber, "viber", "Viber") +
+              socialBtn(d.snapchat, "snapchat", "Snapchat") +
             '</nav>' +
             '<div class="spacer"></div>' +
             (actions ? '<nav class="actions" aria-label="Contact actions">' + actions + '</nav>' : "") +
@@ -892,7 +930,9 @@
 
         /* ================= Editor ================= */
         var FIELDS = ["name", "title", "company", "website", "phone", "whatsapp", "email",
-          "facebook", "linkedin", "instagram", "youtube"];
+          "facebook", "linkedin", "instagram", "youtube",
+          "tiktok", "x", "pinterest", "snapchat",
+          "messenger", "line", "botim", "telegram", "viber"];
 
         function fillEditor() {
           FIELDS.forEach(function (k) { $("f-" + k).value = ownerData[k] || ""; });

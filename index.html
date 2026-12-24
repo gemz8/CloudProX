@@ -1152,7 +1152,7 @@
             qrInstance = new QRCode(box, {
               text: link, width: 256, height: 256,
               colorDark: "#0a1626", colorLight: "#ffffff",
-              correctLevel: QRCode.CorrectLevel.M
+              correctLevel: QRCode.CorrectLevel.H
             });
           } else {
             box.innerHTML = '<p style="color:#333;margin:0">QR library did not load. Check internet, or copy the link below.</p>';
@@ -1180,14 +1180,36 @@
             toast("QR code downloaded (PNG).");
           }
           if (canvas) {
-            /* Draw on white with a quiet-zone border for clean printing. */
+            /* White frame, owner logo in a small gold round button in the
+               middle, owner name under the QR. */
             var out = document.createElement("canvas");
-            out.width = out.height = 1024;
+            out.width = 1024; out.height = 1152;
             var ctx = out.getContext("2d");
-            ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, 1024, 1024);
+            ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, out.width, out.height);
             ctx.imageSmoothingEnabled = false;
-            ctx.drawImage(canvas, 64, 64, 896, 896);
-            save(out.toDataURL("image/png"));
+            ctx.drawImage(canvas, 64, 32, 896, 896);
+            ctx.imageSmoothingEnabled = true;
+            ctx.fillStyle = "#0a1428";
+            ctx.font = "700 44px Arial, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(String(ownerData.name || "").trim(), 512, 1024);
+            var logoImg = new Image();
+            logoImg.crossOrigin = "anonymous";
+            logoImg.onload = function () {
+              var cx = 512, cy = 480, r = 118;
+              var grad = ctx.createRadialGradient(cx - 34, cy - 40, 12, cx, cy, r);
+              grad.addColorStop(0, "#ffe9a8"); grad.addColorStop(0.6, "#e8c766"); grad.addColorStop(1, "#b98a1e");
+              ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+              ctx.fillStyle = grad; ctx.fill();
+              ctx.lineWidth = 5; ctx.strokeStyle = "#a07818"; ctx.stroke();
+              var lw = r * 1.72, lh = logoImg.naturalHeight * lw / Math.max(1, logoImg.naturalWidth);
+              if (lh > r * 1.2) { lh = r * 1.2; lw = logoImg.naturalWidth * lh / Math.max(1, logoImg.naturalHeight); }
+              ctx.drawImage(logoImg, cx - lw / 2, cy - lh / 2, lw, lh);
+              save(out.toDataURL("image/png"));
+            };
+            logoImg.onerror = function () { save(out.toDataURL("image/png")); };
+            logoImg.src = isHttp(ownerData.companyLogo) ? ownerData.companyLogo
+              : (isHttp(ownerData.logo) ? ownerData.logo : COMPANY_MARK);
           } else if (img && img.src) {
             save(img.src);
           } else {

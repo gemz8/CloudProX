@@ -172,10 +172,9 @@
       }
       .logo-sub { margin-top: 5px; font-size: 9.5px; font-weight: 800; letter-spacing: 0.5em; margin-right: -0.5em; color: var(--orbit); text-shadow: 0 1px 8px rgba(0,0,0,0.7); }
       .logo-img {
-        max-width: 190px; max-height: 64px; object-fit: contain;
-        border: 1.5px solid rgba(243,210,122,0.85); border-radius: 14px;
-        padding: 6px 12px; background: rgba(4,10,20,0.35);
-        box-shadow: 0 0 18px rgba(212,175,55,0.25);
+        max-width: 270px; max-height: 96px; width: auto; height: auto; object-fit: contain;
+        border: none; border-radius: 0; padding: 0; background: transparent;
+        box-shadow: none; filter: drop-shadow(0 2px 10px rgba(0,0,0,0.65));
       }
       .name {
         margin: 12px 0 0; font-family: "Marcellus", serif; font-weight: 400; font-size: 23px;
@@ -968,7 +967,7 @@
         });
 
         /* ================= Uploads (resize + Supabase) ================= */
-        function resizeToJpeg(file, maxPx) {
+        function resizeToJpeg(file, maxPx, keepPng) {
           return new Promise(function (resolve, reject) {
             var url = URL.createObjectURL(file);
             var img = new Image();
@@ -980,12 +979,12 @@
                 var canvas = document.createElement("canvas");
                 canvas.width = w; canvas.height = h;
                 var ctx = canvas.getContext("2d");
-                ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h);
+                if (!keepPng) { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h); }
                 ctx.drawImage(img, 0, 0, w, h);
                 URL.revokeObjectURL(url);
                 canvas.toBlob(function (blob) {
                   blob ? resolve(blob) : reject(new Error("Could not prepare the image."));
-                }, "image/jpeg", 0.86);
+                }, keepPng ? "image/png" : "image/jpeg", 0.86);
               } catch (e) { URL.revokeObjectURL(url); reject(e); }
             };
             img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("That file is not a readable image.")); };
@@ -993,20 +992,20 @@
           });
         }
         function uploadImage(file, kind) {
-          var maxPx = kind === "photo" ? 1200 : 512;
+          var maxPx = kind === "photo" ? 1200 : 900;
           var btn = $(kind + "UploadBtn");
           var oldHTML = btn.innerHTML;
           btn.disabled = true;
           btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Uploading…';
-          return resizeToJpeg(file, maxPx).then(function (blob) {
+          return resizeToJpeg(file, maxPx, kind === "logo").then(function (blob) {
             var name = "cloudprox-" + kind + "-" + Date.now() + "-" +
-              Math.random().toString(36).slice(2, 9) + ".jpg";
+              Math.random().toString(36).slice(2, 9) + (kind === "logo" ? ".png" : ".jpg");
             return fetch(SUPABASE_URL + "/storage/v1/object/" + BUCKET + "/" + name, {
               method: "POST",
               headers: {
                 "apikey": SUPABASE_KEY,
                 "Authorization": "Bearer " + SUPABASE_KEY,
-                "Content-Type": "image/jpeg",
+                "Content-Type": kind === "logo" ? "image/png" : "image/jpeg",
                 "x-upsert": "false"
               },
               body: blob

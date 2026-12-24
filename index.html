@@ -361,6 +361,10 @@
         box-shadow: 0 30px 70px rgba(0,0,0,0.65); width: min(400px, 100%); margin: 0 auto;
       }
       .preview-col .stage { width: 100%; height: 780px; }
+      .history-item { display:flex; gap:10px; align-items:center; justify-content:space-between; padding:10px 0; border-top:1px solid var(--line); flex-wrap:wrap; }
+      .history-item b { color:var(--text); } .history-item small { color:var(--muted); display:block; margin-top:2px; }
+      .view-overlay { position:fixed; inset:0; z-index:90; background:#050b16; overflow:auto; }
+      .view-close { position:fixed; top:14px; right:14px; z-index:95; width:48px; height:48px; border-radius:50%; border:2px solid #e8c766; background:rgba(5,12,24,.85); color:#fff; font-size:24px; cursor:pointer; }
       .preview-note { text-align: center; color: var(--muted); font-size: 12.5px; margin: 12px 0 0; }
 
       /* ---------- QR modal + toast ---------- */
@@ -546,6 +550,13 @@
           </section>
 
           <section class="panel">
+            <h2>Card History</h2>
+            <p style="color:var(--muted);font-size:13px;line-height:1.65;margin:0 0 12px">Save every finished card here before making the QR. History is saved in this browser, only in Admin — visitors never see it.</p>
+            <button class="gold-btn" type="button" id="saveHistoryBtn"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Save This Card to History</button>
+            <div id="historyList" style="margin-top:8px"></div>
+          </section>
+
+          <section class="panel">
             <h2>Admin Password</h2>
             <form id="changePassForm" class="form-grid" autocomplete="off">
               <div class="form-grid two">
@@ -566,6 +577,12 @@
           <p class="preview-note">Live preview — this is exactly what visitors see.</p>
         </div>
       </div>
+    </div>
+
+    <!-- Full card view from Admin, X returns to Admin -->
+    <div class="view-overlay" id="viewOverlay" hidden>
+      <button class="view-close" type="button" id="viewCloseBtn" aria-label="Close and return to Admin">✕</button>
+      <div id="viewMount"></div>
     </div>
 
     <!-- QR modal -->
@@ -984,10 +1001,39 @@
           refreshPreview();
         });
 
+        var LS_HISTORY = "cloudprox_card_history";
+        function loadHistory() { try { return JSON.parse(localStorage.getItem(LS_HISTORY) || "[]"); } catch (e) { return []; } }
+        function renderHistory() {
+          var list = loadHistory(), box = $("historyList");
+          if (!list.length) { box.innerHTML = '<p style="color:var(--muted);font-size:13px">No cards saved yet.</p>'; return; }
+          box.innerHTML = list.map(function (h, i) {
+            return '<div class="history-item"><div><b>' + esc(h.name || "Card") + '</b><small>' + esc(h.company || "") + (h.date ? " · " + esc(h.date) : "") + '</small></div>' +
+              '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost-btn" type="button" data-hopen="' + i + '">Open</button>' +
+              '<button class="ghost-btn" type="button" data-hcopy="' + i + '">Copy Link</button>' +
+              '<button class="danger-btn" type="button" data-hdel="' + i + '">Delete</button></div></div>';
+          }).join("");
+          box.querySelectorAll("[data-hopen]").forEach(function (b) { b.addEventListener("click", function () { window.open(loadHistory()[+b.dataset.hopen].link, "_blank", "noopener"); }); });
+          box.querySelectorAll("[data-hcopy]").forEach(function (b) { b.addEventListener("click", function () { copyText(loadHistory()[+b.dataset.hcopy].link); }); });
+          box.querySelectorAll("[data-hdel]").forEach(function (b) { b.addEventListener("click", function () { var l = loadHistory(); l.splice(+b.dataset.hdel, 1); localStorage.setItem(LS_HISTORY, JSON.stringify(l)); renderHistory(); toast("Removed from history."); }); });
+        }
+        $("saveHistoryBtn").addEventListener("click", function () {
+          var link = shareLink(ownerData), list = loadHistory();
+          list = list.filter(function (h) { return h.link !== link; });
+          list.unshift({ name: ownerData.name || "", company: ownerData.company || "", date: new Date().toLocaleString(), link: link });
+          localStorage.setItem(LS_HISTORY, JSON.stringify(list.slice(0, 100)));
+          renderHistory(); toast("Saved to Card History.");
+        });
+        renderHistory();
+
         $("viewCardBtn").addEventListener("click", function () {
-          visitorData = null;
-          if (location.hash === "#admin") history.replaceState(null, "", location.pathname);
-          showCard();
+          mountCard($("viewMount"), ownerData);
+          $("viewOverlay").hidden = false;
+          document.body.style.overflow = "hidden";
+        });
+        $("viewCloseBtn").addEventListener("click", function () {
+          $("viewOverlay").hidden = true;
+          document.body.style.overflow = "";
+          show("editor");
         });
         $("lockBtn").addEventListener("click", function () {
           setUnlocked(false);
